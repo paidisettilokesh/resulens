@@ -10,8 +10,14 @@ import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, Bord
 import { saveAs } from 'file-saver';
 import { motion } from 'framer-motion';
 
+const BACKEND = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000').replace(/\/$/, '');
+
 const ResumeBuilder = ({ builderData, setBuilderData, saveResume, loading }) => {
     const [template, setTemplate] = useState('executive');
+    const [bioLoading, setBioLoading] = useState(false);
+    const [polishingId, setPolishingId] = useState(null); // tracks which exp entry is being polished
+    const [bioError, setBioError] = useState('');
+    const [polishError, setPolishError] = useState('');
 
     // --- DOCX GENERATION ---
     const generateDocx = () => {
@@ -132,19 +138,28 @@ const ResumeBuilder = ({ builderData, setBuilderData, saveResume, loading }) => 
                         <h3 className="text-lg font-black text-[var(--text-primary)] flex items-center gap-3"><MapPin size={20} className="text-cyan-600" /> Identity &amp; Contact</h3>
                         <button
                             onClick={async () => {
+                                setBioError('');
+                                setBioLoading(true);
                                 try {
-                                    const res = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/builder/suggest-bio`, {
+                                    const res = await axios.post(`${BACKEND}/api/builder/suggest-bio`, {
                                         name: builderData.personal.fullName,
-                                        role: 'Target Role',
+                                        role: builderData.experience[0]?.role || 'Professional',
                                         skills: builderData.skills,
                                         experienceSummary: builderData.experience.map(e => e.role).join(', ')
                                     });
-                                    if (res.data.bio) setBuilderData({ ...builderData, personal: { ...builderData.personal, bio: res.data.bio } });
-                                } catch (e) { alert('AI Suggestion failed'); }
+                                    if (res.data.bio) setBuilderData(prev => ({ ...prev, personal: { ...prev.personal, bio: res.data.bio } }));
+                                    else setBioError('No suggestion returned.');
+                                } catch (e) {
+                                    setBioError('AI unavailable — check backend.');
+                                } finally {
+                                    setBioLoading(false);
+                                }
                             }}
+                            disabled={bioLoading}
                             className="btn-primary !px-6 !py-2.5 !text-[10px] !rounded-2xl"
                         >
-                            <Sparkles size={12} /> AI Summary
+                            {bioLoading ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
+                            {bioLoading ? 'Generating...' : 'AI Summary'}
                         </button>
                     </div>
                     <div className="grid grid-cols-2 gap-6">
@@ -171,6 +186,7 @@ const ResumeBuilder = ({ builderData, setBuilderData, saveResume, loading }) => 
                             <span className="text-cyan-600 dark:text-cyan-400 font-bold italic normal-case tracking-normal">Third-person recommended</span>
                         </label>
                         <textarea placeholder="Senior Technology Executive with 12+ years..." value={builderData.personal.bio} onChange={(e) => setBuilderData({ ...builderData, personal: { ...builderData.personal, bio: e.target.value } })} className="input-field !bg-[var(--bg-surface-secondary)] !rounded-[2rem] h-40 !p-8 !leading-relaxed text-sm font-medium" />
+                        {bioError && <p className="text-[10px] text-rose-500 font-bold px-2">⚠ {bioError}</p>}
                     </div>
                 </div>
 
@@ -203,15 +219,34 @@ const ResumeBuilder = ({ builderData, setBuilderData, saveResume, loading }) => 
                                     <textarea placeholder="• Increased revenue by 22% ($4.5M)..." value={exp.details} onChange={(e) => { const n = [...builderData.experience]; n[index].details = e.target.value; setBuilderData({ ...builderData, experience: n }); }} className="input-field !bg-white !rounded-3xl h-36 !p-6 text-sm" />
                                     <button
                                         onClick={async () => {
+                                            setPolishError('');
+                                            setPolishingId(exp.id);
                                             try {
-                                                const res = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/builder/optimize-experience`, { role: exp.role, company: exp.company, details: exp.details });
-                                                if (res.data.optimized) { const n = [...builderData.experience]; n[index].details = res.data.optimized; setBuilderData({ ...builderData, experience: n }); }
-                                            } catch (e) { alert('AI Optimization failed'); }
+                                                const res = await axios.post(`${BACKEND}/api/builder/optimize-experience`, {
+                                                    role: exp.role,
+                                                    company: exp.company,
+                                                    details: exp.details
+                                                });
+                                                if (res.data.optimized) {
+                                                    const n = [...builderData.experience];
+                                                    n[index].details = res.data.optimized;
+                                                    setBuilderData(prev => ({ ...prev, experience: n }));
+                                                } else {
+                                                    setPolishError('No result returned.');
+                                                }
+                                            } catch (e) {
+                                                setPolishError('AI Polish failed — check backend.');
+                                            } finally {
+                                                setPolishingId(null);
+                                            }
                                         }}
-                                        className="absolute bottom-4 right-4 bg-emerald-600 text-white px-4 py-2 rounded-2xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 shadow-xl hover:bg-emerald-700 transition-all border-2 border-white"
+                                        disabled={polishingId === exp.id}
+                                        className="absolute bottom-4 right-4 bg-emerald-600 text-white px-4 py-2 rounded-2xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 shadow-xl hover:bg-emerald-700 transition-all border-2 border-white disabled:opacity-60"
                                     >
-                                        <Zap size={14} /> AI Polish
+                                        {polishingId === exp.id ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} />}
+                                        {polishingId === exp.id ? 'Polishing...' : 'AI Polish'}
                                     </button>
+                                    {polishError && polishingId === null && <p className="text-[10px] text-rose-500 font-bold mt-1">⚠ {polishError}</p>}
                                 </div>
                             </motion.div>
                         ))}

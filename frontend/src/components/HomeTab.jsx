@@ -87,9 +87,32 @@ const HomeTab = ({ commonRoles, analyzeResume, setActiveTab }) => {
                                             <div className="w-20 h-20 bg-cyan-600 rounded-[2rem] flex items-center justify-center text-white shadow-xl shadow-cyan-100 group-hover:scale-110 transition-transform">
                                                 <Download size={32} />
                                             </div>
-                                            <div className="space-y-1">
-                                                <span className="text-xl font-bold text-[var(--text-primary)] block">Universal Document Upload</span>
-                                                <span className="text-sm font-medium text-[var(--text-muted)]">PDF, DOCX up to 10MB</span>
+                                            <div className="space-y-3">
+                                                <span className="text-xl font-bold text-[var(--text-primary)] block">Drop Your Resume Here</span>
+                                                <span className="text-sm font-medium text-[var(--text-muted)] block">Click to browse or drag & drop</span>
+
+                                                {/* Supported format badges */}
+                                                <div className="flex items-center justify-center gap-2 flex-wrap pt-1">
+                                                    {[
+                                                        { ext: 'PDF', tip: 'Text-based PDFs only', color: 'bg-rose-50 text-rose-600 border-rose-200' },
+                                                        { ext: 'DOCX', tip: 'Best format — recommended', color: 'bg-emerald-50 text-emerald-600 border-emerald-200' },
+                                                        { ext: 'DOC', tip: 'Legacy Word format', color: 'bg-amber-50 text-amber-600 border-amber-200' },
+                                                    ].map(({ ext, tip, color }) => (
+                                                        <span
+                                                            key={ext}
+                                                            title={tip}
+                                                            className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${color} cursor-default`}
+                                                        >
+                                                            .{ext}
+                                                        </span>
+                                                    ))}
+                                                </div>
+
+                                                {/* Scanned PDF warning */}
+                                                <p className="text-[10px] text-amber-500 font-bold flex items-center justify-center gap-1 mt-1">
+                                                    <AlertTriangle size={11} />
+                                                    Scanned / image-only PDFs cannot be parsed
+                                                </p>
                                             </div>
                                         </>
                                     )}
