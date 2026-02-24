@@ -44,8 +44,20 @@ const Header = ({ activeTab, setActiveTab, candidateName, analysis, resetAnalysi
                             className="flex items-center gap-3 cursor-pointer group"
                             onClick={() => setActiveTab('home')}
                         >
-                            <div className="w-10 h-10 bg-cyan-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-cyan-100 group-hover:scale-110 group-active:scale-95 transition-all">
-                                <Zap size={22} fill="currentColor" />
+                            <div className="w-10 h-10 bg-cyan-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-cyan-100 group-hover:scale-110 group-active:scale-95 transition-all overflow-hidden">
+                                {/* ResuLens Logo Mark */}
+                                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-7 h-7">
+                                    <circle cx="22" cy="22" r="14" stroke="white" strokeWidth="2.2" fill="none" />
+                                    <circle cx="22" cy="22" r="8.5" stroke="white" strokeWidth="1" fill="none" opacity="0.4" />
+                                    <rect x="16.5" y="15" width="11" height="14" rx="1.5" fill="white" fillOpacity="0.15" />
+                                    <rect x="16.5" y="15" width="11" height="14" rx="1.5" stroke="white" strokeWidth="1.5" />
+                                    <path d="M24 15 L27.5 18.5 L24 18.5 Z" fill="white" fillOpacity="0.6" />
+                                    <path d="M24 15 L27.5 18.5 L24 18.5" stroke="white" strokeWidth="1.2" strokeLinejoin="round" />
+                                    <line x1="18.5" y1="21" x2="24.5" y2="21" stroke="white" strokeWidth="1.2" strokeLinecap="round" />
+                                    <line x1="18.5" y1="24" x2="26" y2="24" stroke="white" strokeWidth="1.2" strokeLinecap="round" />
+                                    <line x1="18.5" y1="27" x2="23" y2="27" stroke="white" strokeWidth="1.2" strokeLinecap="round" />
+                                    <line x1="37" y1="37" x2="32" y2="32" stroke="white" strokeWidth="2.8" strokeLinecap="round" />
+                                </svg>
                             </div>
                             <div className="flex flex-col">
                                 <span className="font-bold text-xl text-slate-800 tracking-tighter leading-none dark:text-white">ResuLens</span>
